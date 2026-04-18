@@ -1,0 +1,24 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: booking-db
+    restart: always
+    ports:
+      - "5436:5432"
+    environment:
+
+      POSTGRES_USER: ${DB_USERNAME:-testuser}
+      POSTGRES_PASSWORD: ${DB_PASSWORD:-hihi!!}
+      POSTGRES_DB: ${DB_DATABASE:-testdb}
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    networks:
+      - booking-network
+
+volumes:
+  postgres_data:
+    # Tạo volume để dữ liệu không bị mất khi xóa container
+
+networks:
+  booking-network:
+    driver: bridge
