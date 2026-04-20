@@ -16,6 +16,9 @@ export class Business {
     @PrimaryGeneratedColumn('uuid')
     id: string;
 
+    @Column({ type: 'varchar', length: 30, default: 'business@123', nullable: true })
+    password: string;
+
     @Column({ type: 'varchar', length: 150 })
     name: string;
 
