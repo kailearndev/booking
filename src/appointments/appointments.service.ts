@@ -106,4 +106,29 @@ export class AppointmentsService {
 
     return !!overlap; // Trả về true nếu tìm thấy lịch trùng
   }
+
+  async findAppointmentsByEmailOrPhone(email: string, phone: string) {
+    if (!email && !phone) {
+      throw new BadRequestException('Vui lòng cung cấp email hoặc số điện thoại');
+    }
+
+    // Dùng toán tử OR của TypeORM bằng cách truyền một mảng các điều kiện
+    const appointments = await this.appointmentRepository.find({
+      where: [
+        ...(email ? [{ customer: { email } }] : []),
+        ...(phone ? [{ customer: { phone } }] : [])
+      ],
+      relations: { customer: true },
+      select: {
+        id: true, status: true, source: true, startAt: true,
+        endAt: true, totalPrice: true, createdAt: true,
+        customer: { id: true, fullName: true, phone: true, email: true },
+      },
+    });
+
+    return {
+      message: 'Lấy danh sách lịch hẹn thành công',
+      data: appointments,
+    };
+  }
 }

@@ -5,7 +5,7 @@ import { InjectRepository } from '@nestjs/typeorm';
 import { Business } from './entities/business.entity';
 import { Not, Repository } from 'typeorm';
 import { isUUID } from 'class-validator';
-
+import * as bcrypt from 'bcrypt';
 @Injectable()
 export class BusinessesService {
   constructor(
@@ -25,7 +25,13 @@ export class BusinessesService {
     if (checkBusiness) {
       throw new BadRequestException('Doanh nghiệp đã tồn tại với email này');
     }
-    const business = this.businessRepository.create(createBusinessDto);
+    const saltOrRounds = 10;
+    const hashedPassword = await bcrypt.hash(createBusinessDto.password, saltOrRounds);
+
+    const business = this.businessRepository.create({
+      ...createBusinessDto,
+      password: hashedPassword
+    });
     await this.businessRepository.save(business);
     return {
       message: 'Tạo doanh nghiệp thành công',
@@ -107,7 +113,24 @@ export class BusinessesService {
     }
   }
 
-  async findByEmailOrId(id: string, email?: string) {
+  async findByEmail(email: string) {
+    if (!email) {
+      throw new BadRequestException('Vui lòng cung cấp email');
+    }
+    const business = await this.businessRepository.findOne({
+      where: { email: email }
+    });
+    if (!business) {
+      throw new NotFoundException('Không tìm thấy doanh nghiệp với email này');
+    }
+    return {
+      message: 'Lấy doanh nghiệp thành công',
+      status: 200,
+      data: business
+    }
+  }
+
+  private async findByEmailOrId(id: string, email?: string) {
     if (!id && !email) {
       throw new BadRequestException('Vui lòng cung cấp id hoặc email');
     }

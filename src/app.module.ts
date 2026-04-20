@@ -11,6 +11,10 @@ import { AppointmentsModule } from './appointments/appointments.module';
 import { ReminderModule } from './reminder/reminder.module';
 import { ThrottlerGuard, ThrottlerModule } from '@nestjs/throttler';
 import { APP_GUARD } from '@nestjs/core';
+import { AuthController } from './auth/auth.controller';
+import { JwtModule } from '@nestjs/jwt';
+import { AuthService } from './auth/auth.service';
+import { AuthModule } from './auth/auth.module';
 @Module({
   imports: [
     // ThrottlerModule.forRoot({
@@ -21,6 +25,7 @@ import { APP_GUARD } from '@nestjs/core';
     //     },
     //   ],
     // }),
+
     ConfigModule.forRoot({
       isGlobal: true,
     }),
@@ -39,6 +44,7 @@ import { APP_GUARD } from '@nestjs/core';
       }),
     }),
 
+
     BusinessesModule,
 
     StaffModule,
@@ -51,9 +57,11 @@ import { APP_GUARD } from '@nestjs/core';
 
     ReminderModule,
 
+    AuthModule,
+
   ],
-  controllers: [AppController],
-  providers: [AppService,
+  controllers: [AppController, AuthController],
+  providers: [AppService, AuthService,
     // {
     //   provide: APP_GUARD,
     //   useClass: ThrottlerGuard,

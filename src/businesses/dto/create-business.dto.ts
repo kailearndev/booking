@@ -20,4 +20,8 @@ export class CreateBusinessDto {
     @IsString()
     @IsOptional()
     timezone?: string;
+
+    @IsString()
+    @IsNotEmpty({ message: "Mật khẩu không được để trống" })
+    password: string;
 }
